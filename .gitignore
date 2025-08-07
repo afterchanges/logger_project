@@ -1,0 +1,13 @@
+/build/
+/build-mingw/
+/logs/
+/*.log
+*.o
+*.a
+*.so
+*.exe
+*.out
+*.swp
+*.swo
+*.tmp
+*.DS_Store
