@@ -10,6 +10,11 @@
 #include <sstream>
 #include <algorithm>
 #include <cctype>
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#pragma comment(lib, "ws2_32.lib")
+#endif
 
 using namespace logger;
 
@@ -75,11 +80,11 @@ LogLevel parseLogLevel(const std::string& levelStr) {
     std::string upper = levelStr;
     std::transform(upper.begin(), upper.end(), upper.begin(), ::toupper);
     
-    if (upper == "DEBUG" || upper == "D") return LogLevel::DEBUG;
-    if (upper == "INFO" || upper == "I") return LogLevel::INFO;
-    if (upper == "ERROR" || upper == "E") return LogLevel::ERROR;
+    if (upper == "DEBUG" || upper == "D") return static_cast<LogLevel>(0);
+    if (upper == "INFO" || upper == "I") return static_cast<LogLevel>(1);
+    if (upper == "ERROR" || upper == "E") return static_cast<LogLevel>(2);
     
-    return LogLevel::INFO;
+    return static_cast<LogLevel>(1);
 }
 
 void showUsage(const std::string& programName) {
@@ -116,6 +121,15 @@ int main(int argc, char* argv[]) {
     if (argc >= 3) {
         defaultLevel = parseLogLevel(argv[2]);
     }
+    
+#ifdef _WIN32
+    // Initialize Winsock
+    WSADATA wsaData;
+    if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0) {
+        std::cerr << "Failed to initialize Winsock" << std::endl;
+        return 1;
+    }
+#endif
     
     try {
         Logger logger(logFile, defaultLevel);
@@ -197,8 +211,15 @@ int main(int argc, char* argv[]) {
         
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << std::endl;
+#ifdef _WIN32
+        WSACleanup();
+#endif
         return 1;
     }
+    
+#ifdef _WIN32
+    WSACleanup();
+#endif
 }
 
 

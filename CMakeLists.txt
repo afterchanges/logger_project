@@ -15,7 +15,6 @@ endif()
 # include paths for headers
 include_directories(include)
 
-# logger - static and dynamic libraries
 add_library(logger_static STATIC src/logger.cpp)
 add_library(logger_shared SHARED src/logger.cpp)
 
@@ -37,6 +36,10 @@ target_link_libraries(logger_app logger_static)
 # tests
 add_executable(logger_tests tests/test_logger.cpp)
 target_link_libraries(logger_tests logger_static)
+
+# statistics collector
+add_executable(stats_collector stats_collector.cpp)
+target_link_libraries(stats_collector ${WINDOWS_LIBS})
 
 # create logs directory
 add_custom_command(TARGET logger_app POST_BUILD
